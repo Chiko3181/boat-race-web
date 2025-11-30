@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIボートレース予想プロトタイプ</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; padding: 20px; background-color: #f4f7f9; }
+        .container { max-width: 600px; margin: 0 auto; background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        h1 { color: #007bff; text-align: center; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        .input-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; transition: background-color 0.3s; }
+        button:hover { background-color: #218838; }
+        #result { margin-top: 25px; padding: 15px; border: 2px solid #ffc107; border-radius: 4px; background-color: #fff3cd; text-align: center; }
+        #result h2 { color: #d39e00; margin-top: 0; }
+        .ai-logic-note { margin-top: 20px; font-size: 0.9em; color: #6c757d; border-top: 1px dashed #ccc; padding-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚤 AIボートレース予想</h1>
+        <p>1号艇の選手のデータを入れて、AIに勝率を予想させてみよう！</p>
+        
+        <div class="input-group">
+            <label for="motorRate">1号艇のモーター2連対率 (%)</label>
+            <input type="number" id="motorRate" placeholder="例: 45.0" min="0" max="100">
+        </div>
+        
+        <div class="input-group">
+            <label for="playerRate">1号艇の選手の2連対率 (%)</label>
+            <input type="number" id="playerRate" placeholder="例: 60.0" min="0" max="100">
+        </div>
+        
+        <button onclick="predictRace()">予想を開始する</button>
+        
+        <div id="result">
+            <h2>AI予想結果</h2>
+            <p>ここに結果が表示されます。</p>
+        </div>
+
+        <div class="ai-logic-note">
+            ※ **AI予想ロジック**: (モーター率 × 0.4) + (選手率 × 0.6) で1号艇の勝率を算出しています。実際の予想には、より多くの複雑なデータが必要です。
+        </div>
+    </div>
+
+    <script>
+        function predictRace() {
+            // ユーザーの入力値を取得
+            const motorRate = parseFloat(document.getElementById('motorRate').value);
+            const playerRate = parseFloat(document.getElementById('playerRate').value);
+            const resultDiv = document.getElementById('result');
+
+            // 入力チェック
+            if (isNaN(motorRate) || isNaN(playerRate) || motorRate < 0 || playerRate < 0) {
+                resultDiv.innerHTML = '<h2>エラー</h2><p>有効な数字を入力してください。</p>';
+                return;
+            }
+
+            // --- ここがAIの予想ロジック（アルゴリズム）やで！ ---
+            // 経済学的に言えば「重み付け回帰モデルの超シンプル版」みたいなもんやな。
+            
+            // モーターの性能を40%、選手の技能を60%の重みで計算する
+            const motorWeight = 0.4;
+            const playerWeight = 0.6;
+            
+            // 1号艇の総合勝率を計算
+            const combinedRate = (motorRate * motorWeight) + (playerRate * playerWeight);
+
+            // 結果に応じてコメントを生成
+            let comment = '';
+            if (combinedRate >= 70) {
+                comment = '🤖 AI評価: Sランク。モーターと選手の両方が絶好調。鉄板の可能性が高いと見ています。';
+                resultDiv.style.borderColor = '#dc3545'; // 赤
+                resultDiv.style.backgroundColor = '#f8d7da'; // 薄赤
+            } else if (combinedRate >= 50) {
+                comment = '🤖 AI評価: Aランク。勝率50%超えで、軸としては信頼できます。';
+                resultDiv.style.borderColor = '#ffc107'; // 黄
+                resultDiv.style.backgroundColor = '#fff3cd'; // 薄黄
+            } else {
+                comment = '🤖 AI評価: Cランク。今回は波乱の展開も視野に入れるべきかもしれません。';
+                resultDiv.style.borderColor = '#007bff'; // 青
+                resultDiv.style.backgroundColor = '#cce5ff'; // 薄青
+            }
+
+            // 結果表示を更新
+            resultDiv.innerHTML = `
+                <h2>AI予想結果 (1号艇の総合勝率)</h2>
+                <p style="font-size: 2em; font-weight: bold; color: #333;">${combinedRate.toFixed(1)} %</p>
+                <p>${comment}</p>
+            `;
+        }
+    </script>
+</body>
+</html>
